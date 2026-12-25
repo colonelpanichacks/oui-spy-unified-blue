@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OUI SPY // Web Flasher</title>
-<meta name="description" content="Get the OUI SPY Recon app, then install the OUI SPY firmware on your OUI SPY, or make it a remote node on your fleet's mesh, from Chrome or Edge on a computer.">
+<meta name="description" content="Pick your device, an OUI SPY or a Mesh Detect, and flash it for the OUI SPY Recon app from Chrome or Edge on a computer.">
 <meta name="theme-color" content="#050706">
 <link rel="icon" href="app/art/moon.png">
 <style>
@@ -355,34 +355,32 @@
     line-height: 1.6;
   }
 
-  /* --- INSTALL BUTTON --- */
-  esp-web-install-button { display: inline-block; margin-top: 12px; }
-  esp-web-install-button button[slot=activate] {
-    background: var(--ink);
-    color: var(--lit);
-    border: 1px solid var(--lit);
-    padding: 13px 28px;
-    font-family: inherit;
-    font-weight: 500;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    font-size: 14px;
-    cursor: pointer;
-    box-shadow: 0 0 14px rgba(var(--lit-rgb), 0.28), inset 0 0 12px rgba(var(--lit-rgb), 0.08);
-    text-shadow: 0 0 6px rgba(var(--lit-rgb), 0.7);
-    transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
-  }
-  esp-web-install-button button[slot=activate]:hover,
-  esp-web-install-button button[slot=activate]:focus-visible {
-    background: var(--lit);
-    color: var(--ink);
-    text-shadow: none;
-    outline: none;
-    box-shadow: 0 0 24px rgba(var(--lit-rgb), 0.55);
-  }
-  /* until the installer has loaded, show the button only */
-  esp-web-install-button:not(:defined) > [slot=unsupported],
-  esp-web-install-button:not(:defined) > [slot=not-allowed] { display: none; }
+  /* --- THE DEVICES --- */
+  .devs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; max-width: 600px; margin: 0 auto; }
+  .dev { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 10px 13px; border: 1px solid rgba(var(--lit-rgb), 0.22); cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
+  .dev:hover { border-color: rgba(var(--lit-rgb), 0.55); }
+  .dev input { position: absolute; opacity: 0; pointer-events: none; }
+  .dev img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; margin-bottom: 8px; }
+  .dev b { font-size: 17px; letter-spacing: 1px; font-weight: 500; }
+  .dev .ver { color: var(--muted); font-size: 11.5px; min-height: 18px; }
+  .dev.on { border-color: var(--lit); background: rgba(var(--lit-rgb), 0.09); }
+  .dev.on b { color: var(--lit); }
+  .dev:has(input:focus-visible) { outline: 1px solid var(--white); outline-offset: 2px; }
+  .how { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; max-width: 520px; margin: 0 auto 18px; text-align: left; }
+  .port-hint { margin: 14px auto 0; max-width: 520px; color: var(--muted); font-size: 13px; }
+  #flashStat { max-width: 520px; margin: 14px auto 0; }
+  #flashStat .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
+  #flashStat .acts button { background: transparent; color: var(--lit); border: 1px solid rgba(var(--lit-rgb), 0.6); padding: 8px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+  #flashStat .acts button:hover, #flashStat .acts button:focus-visible { background: var(--lit); color: var(--ink); outline: none; }
+  .apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin: 0 auto 12px; }
+  .app { display: flex; flex-direction: column; gap: 2px; padding: 12px 10px; border: 1px solid rgba(var(--lit-rgb), 0.4); color: var(--text); text-decoration: none; font-size: 12.5px; }
+  .app b { color: var(--lit); font-size: 15.5px; font-weight: 500; }
+  .app .meta { color: var(--muted); margin-top: auto; }
+  .app:hover, .app:focus-visible { border-color: var(--lit); background: rgba(var(--lit-rgb), 0.09); outline: none; }
+  .jobs { margin-top: 24px; }
+  .jobs p { margin: 8px 0 0; color: var(--muted); }
+  #mapperNote { margin: 22px auto 0; color: var(--muted); font-size: 13px; }
+
   .unsupported, .not-allowed {
     color: var(--hot);
     padding: 10px 14px;
@@ -419,7 +417,7 @@
     margin: 18px auto 6px;
     text-align: left;
   }
-  .pick .opt {
+  .opt {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -431,19 +429,19 @@
     cursor: pointer;
     transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
   }
-  .pick .opt:hover { border-color: rgba(var(--lit-rgb), 0.55); }
-  .pick .opt input { position: absolute; opacity: 0; pointer-events: none; }
-  .pick .opt .ph { color: var(--muted); letter-spacing: 2px; font-size: 10.5px; text-transform: uppercase; }
-  .pick .opt b { color: var(--white); font-size: 14px; letter-spacing: 1px; font-weight: 500; }
-  .pick .opt .what { color: var(--muted); }
-  .pick .opt .ver { margin-top: auto; padding-top: 4px; color: var(--muted); font-size: 11px; letter-spacing: 1px; }
-  .pick .opt.on {
+  .opt:hover { border-color: rgba(var(--lit-rgb), 0.55); }
+  .opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .opt .ph { color: var(--muted); letter-spacing: 2px; font-size: 10.5px; text-transform: uppercase; }
+  .opt b { color: var(--white); font-size: 14px; letter-spacing: 1px; font-weight: 500; }
+  .opt .what { color: var(--muted); }
+  .opt .ver { margin-top: auto; padding-top: 4px; color: var(--muted); font-size: 11px; letter-spacing: 1px; }
+  .opt.on {
     border-color: var(--lit);
     background: rgba(var(--lit-rgb), 0.07);
     box-shadow: 0 0 14px rgba(var(--lit-rgb), 0.22);
   }
-  .pick .opt.on .ph { color: var(--lit); text-shadow: 0 0 6px rgba(var(--lit-rgb), 0.5); }
-  .pick .opt:has(input:focus-visible) { outline: 1px solid var(--white); outline-offset: 2px; }
+  .opt.on .ph { color: var(--lit); text-shadow: 0 0 6px rgba(var(--lit-rgb), 0.5); }
+  .opt:has(input:focus-visible) { outline: 1px solid var(--white); outline-offset: 2px; }
   .pick-note { margin: 8px auto 0; color: var(--muted); font-size: 13px; max-width: 600px; }
   .fleet-how {
     max-width: 640px;
@@ -633,7 +631,7 @@
   }
 
   @media (max-width: 620px) {
-    .needs { grid-template-columns: 1fr; }
+    .how { grid-template-columns: 1fr; }
   }
   @media (max-width: 520px) {
     .subtitle { letter-spacing: 3px; font-size: 11px; }
@@ -644,13 +642,12 @@
     .getapp > .body { padding: 16px; }
     .panel > header { padding: 10px 14px; letter-spacing: 3px; }
     .dl { padding: 12px 20px; letter-spacing: 2px; }
-    esp-web-install-button button[slot=activate], .go { padding: 12px 20px; letter-spacing: 2px; }
+    .go { padding: 12px 20px; letter-spacing: 2px; }
     footer { letter-spacing: 1px; }
   }
   @media (max-width: 360px) {
     .dl { letter-spacing: 1px; }
   }
-
   /* ─── TABS: this page is the App version; Unified Blue is the other tab ─── */
   .tabs {
     display: flex;
@@ -708,134 +705,85 @@
     <div class="scene"><div class="land"></div><div class="glow"><div class="dots"></div></div></div>
     <div class="title"></div>
   </div>
-  <div class="subtitle"><span class="nw">OUI SPY FIRMWARE</span><wbr><span class="sep">//</span><wbr><span class="nw">WEB FLASHER</span><span class="sep last">//</span><span class="ver">BUILD DEC 15 2026</span></div>
+  <div class="subtitle"><span class="nw">OUI SPY FIRMWARE</span><wbr><span class="sep">//</span><wbr><span class="nw">WEB FLASHER</span></div>
 </header>
 
 <main>
 
-<section class="panel getapp">
-  <header><span>Get the app</span><span class="right">OUI SPY Recon</span></header>
+<section class="panel">
+  <header><span>1 &middot; Pick your device</span></header>
   <div class="body">
-    <p class="lead">The <b>OUI SPY Recon</b> app is your OUI SPY's screen. Get it first.</p>
-    <a class="dl" id="dl-apk" href="https://github.com/colonelpanichacks/oui-spy-recon-app/releases/latest">Download for Android (APK)</a>
-    <p class="dl-meta" id="dl-apk-meta">latest release</p>
-    <div class="dl-alt">
-      <a class="dl2" id="dl-mac" href="https://github.com/colonelpanichacks/oui-spy-recon-app/releases/latest">macOS <span class="meta" id="dl-mac-meta">zip</span></a>
+    <div class="devs" role="radiogroup" aria-label="Your device">
+      <label class="dev"><input type="radio" name="dev" value="ouispy">
+        <img src="app/art/dev-ouispy.jpg" alt="An OUI SPY board with its buzzer and XIAO ESP32-S3" width="560" height="560">
+        <b>OUI SPY</b><span class="ver" data-build="app/manifest.json"></span></label>
+      <label class="dev"><input type="radio" name="dev" value="meshdetect">
+        <img src="app/art/dev-meshdetect.jpg" alt="A Mesh Detect board with its Heltec V3 and XIAO" width="560" height="560">
+        <b>Mesh Detect</b><span class="ver" data-build="app/mesh-detect.json"></span></label>
     </div>
-    <p class="dl-note">Android 9 or newer. The app updates itself from GitHub after that.</p>
   </div>
 </section>
 
-<div class="frieze" aria-hidden="true">
-  <i class="marmot"></i><i class="spider"></i><i class="squirrel"></i><i class="raccoon"></i><i class="jar"></i><i class="crow"></i><i class="bear"></i><i class="hawk"></i><i class="mavic"></i>
-</div>
-
-<section class="panel">
-  <header><span>Flash your OUI SPY</span><span class="right">3 steps</span></header>
+<section class="panel" id="flash" hidden>
+  <header><span>2 &middot; Flash it for the <span id="flashFor">app</span></span><span class="right" data-dev-name></span></header>
   <div class="body">
 
-    <p class="lead">Pick what this OUI SPY will be, then install it over USB. You need:</p>
+    <p class="lead">Plug the <b data-port-name>OUI SPY</b> into this computer with a USB-C <b>data</b> cable.</p>
 
-    <div class="needs">
-      <div class="need">
-        <span class="ph">01 &middot; Board</span>
-        <h4>An OUI SPY</h4>
-        <p>The XIAO ESP32-S3 board.</p>
-      </div>
-      <div class="need">
-        <span class="ph">02 &middot; Cable</span>
-        <h4>A USB-C data cable</h4>
-        <p>Charge-only cables show no port.</p>
-      </div>
-      <div class="need">
-        <span class="ph">03 &middot; Browser</span>
-        <h4>Chrome or Edge</h4>
-        <p>On Windows, macOS or Linux. Phones can't install.</p>
-      </div>
+    <div class="how" role="radiogroup" aria-label="How to flash it">
+      <label class="opt on"><input type="radio" name="how" value="update" checked>
+        <b>Update</b><span class="what">Keeps its settings and pairing.</span></label>
+      <label class="opt"><input type="radio" name="how" value="fresh">
+        <b>Fresh install</b><span class="what">First time, or something is wrong. Erases everything on it.</span></label>
     </div>
 
-    <div class="pick" role="radiogroup" aria-label="What this OUI SPY will be">
-      <label class="opt on">
-        <input type="radio" name="fw" value="app" checked>
-        <span class="ph">On your phone</span>
-        <b>OUI SPY for the app</b>
-        <span class="what">Control every mode from the app or use this board as your fleet’s home. Wi-Fi and Bluetooth logging starts on first use. Saved settings are kept unless you erase.</span>
-        <span class="ver">build Dec 19 2026 16:39</span>
-      </label>
-      <label class="opt">
-        <input type="radio" name="fw" value="detector">
-        <span class="ph">Remote node</span>
-        <b>Detector</b>
-        <span class="what">Watches for the device signatures you give it and reports every hit over the mesh.</span>
-        <span class="ver">build Nov 5 2026</span>
-      </label>
-      <label class="opt">
-        <input type="radio" name="fw" value="skyspy">
-        <span class="ph">Remote node</span>
-        <b>Sky-Spy</b>
-        <span class="what">Drone Remote ID: every drone it hears and its pilot, over the mesh.</span>
-        <span class="ver">build Nov 17 2026</span>
-      </label>
-      <label class="opt">
-        <input type="radio" name="fw" value="wardrive">
-        <span class="ph">Remote node</span>
-        <b>Wardriver</b>
-        <span class="what">Logs every Wi-Fi network and Bluetooth device it hears and shares them over the mesh.</span>
-        <span class="ver">build Nov 5 2026</span>
-      </label>
-    </div>
-    <p class="pick-note">A remote node needs no phone: it reports over your fleet's long-range mesh to the board on your phone, and the app runs the whole fleet.</p>
-    <details class="fleet-how" open>
-      <summary>A fleet in three steps</summary>
-      <ol>
-        <li><b>The board on your phone.</b> Install <b>OUI SPY for the app</b> and pair it (Bluetooth PIN <b>123456</b>). In the app, <b>Fleet &gt; Board &gt; Mesh</b>: type a fleet key (any 8 to 63 characters, no spaces) and switch the mesh on. Then make it the home: <b>Fleet &gt; Control &gt; Home node</b>.</li>
-        <li><b>Every other board.</b> Pick its job here (<b>Detector</b>, <b>Sky-Spy</b> or <b>Wardriver</b>), install it, and set it up on the same channel with the same fleet key.</li>
-        <li><b>Run them all from the app.</b> <b>Fleet</b> lists every node. Filters and firmware updates reach them over the mesh.</li>
-      </ol>
+    <button type="button" class="go" id="flashGo">Flash <span data-fw-install>OUI SPY</span></button>
+    <p class="hint port-hint">Pick <b>USB JTAG/serial debug unit</b> in the list. Not there? Unplug it, hold <span class="kbd">BOOT</span> while you plug it back in, and try again.</p>
+    <div class="meshstat" id="flashStat" role="status" aria-live="polite"></div>
+    <p class="unsupported" id="flashUnsupported" hidden>This browser can't flash a board. Open this page in Chrome or Edge on a computer.</p>
+
+    <details class="fleet-how jobs" id="jobs">
+      <summary>More boards? Mesh them with this one</summary>
+      <p>Flash <b>one</b> board <b>For the app</b>: that one pairs with your phone. Put one of these on every <b>other</b> OUI SPY. They mesh with the one on your phone and send it what they find. They never pair with the phone themselves.</p>
+      <div class="pick" role="radiogroup" aria-label="What this OUI SPY will be">
+        <label class="opt on"><input type="radio" name="fw" value="app" checked>
+          <b>For the app</b><span class="what">The one on your phone. Every mode.</span></label>
+        <label class="opt"><input type="radio" name="fw" value="detector">
+          <b>Detector</b><span class="what">Mesh node. Watches for the devices you list.</span><span class="ver" data-build="app/node-detector.json"></span></label>
+        <label class="opt"><input type="radio" name="fw" value="skyspy">
+          <b>Sky-Spy</b><span class="what">Mesh node. Drones, with the pilot.</span><span class="ver" data-build="app/node-skyspy.json"></span></label>
+        <label class="opt"><input type="radio" name="fw" value="wardrive">
+          <b>Wardriver</b><span class="what">Mesh node. Logs Wi-Fi and Bluetooth.</span><span class="ver" data-build="app/node-wardrive.json"></span></label>
+      </div>
     </details>
+    <p class="hint" id="mapperNote">Running drone-mesh-mapper instead? Its builds are on the <a href="https://colonelpanichacks.github.io/mesh-detect-recon/flasher/">Mesh Detect page</a>.</p>
 
-    <div class="step">
-      <div class="n">1</div>
-      <h3>Plug it in</h3>
-      <p>Plug the OUI SPY into your computer with a USB-C <b>data</b> cable.</p>
-    </div>
+  </div>
+</section>
 
-    <div class="step">
-      <div class="n">2</div>
-      <h3>Connect</h3>
-      <p>Click Connect and pick the OUI SPY's port in the list. It usually reads <b>USB JTAG/serial debug unit</b>.</p>
-      <esp-web-install-button manifest="./app/manifest.json">
-        <button slot="activate">&gt;&gt; CONNECT &lt;&lt;</button>
-        <span slot="unsupported" class="unsupported">This browser can't install firmware. Open this page in Chrome or Edge on a computer.</span>
-        <span slot="not-allowed" class="not-allowed">The installer only runs on a secure (HTTPS) page.</span>
-      </esp-web-install-button>
-      <p class="hint">No port in the list? Unplug the OUI SPY, hold <span class="kbd">BOOT</span> while you plug it back in, let go, and click Connect again.</p>
+<section class="panel" id="get-app">
+  <header><span>Get the app</span></header>
+  <div class="body">
+    <p class="lead">Get the <b>OUI SPY Recon</b> app. It is your board's screen.</p>
+    <div class="apps">
+      <a class="app" id="dl-apk" href="https://github.com/colonelpanichacks/oui-spy-recon-app/releases/latest"><b>Android</b><span>APK, Android 9 or newer</span><span class="meta" id="dl-apk-meta">latest release</span></a>
+      <a class="app" id="dl-mac" href="https://github.com/colonelpanichacks/oui-spy-recon-app/releases/latest"><b>macOS</b><span>zip</span><span class="meta" id="dl-mac-meta">latest release</span></a>
+      <a class="app" id="dl-linux" href="https://github.com/colonelpanichacks/oui-spy-recon-app/releases/latest"><b>Linux PC</b><span>x64</span><span class="meta" id="dl-linux-meta">latest release</span></a>
+      <a class="app" id="dl-arm" href="https://github.com/colonelpanichacks/oui-spy-recon-app/releases/latest"><b>Linux ARM</b><span>Raspberry Pi 5 and the like, arm64</span><span class="meta" id="dl-arm-meta">latest release</span></a>
+      <a class="app" id="dl-ios" href="https://github.com/colonelpanichacks/oui-spy-recon-app/releases/latest"><b>iPhone</b><span>untested beta</span><span class="meta" id="dl-ios-meta">latest release</span></a>
     </div>
-
-    <div class="step">
-      <div class="n">3</div>
-      <h3>Install</h3>
-      <p>Choose <b>Install <span data-fw-install>OUI SPY (app version)</span></b>. On a first install tick <b>Erase device</b>, then click <b>Install</b>. Leave it plugged in until it says <b>Installation complete</b>, about a minute.</p>
-    </div>
+    <p class="dl-note">How to install each one: <a href="https://github.com/colonelpanichacks/oui-spy-recon-app/blob/main/docs/INSTALL.md">install guide</a>. The iPhone file goes on with AltStore or SideStore.</p>
 
   </div>
 </section>
 
 <section class="panel" id="after-node" hidden>
-  <header><span>Set up the remote node</span><span class="right">same cable</span></header>
+  <header><span>3 &middot; Put it on the mesh</span><span class="right">same cable</span></header>
   <div class="body">
 
-    <p class="lead">Right after the install, this puts the <b data-fw-name>remote node</b> on your fleet's mesh over the same USB cable: its channel, the fleet key and its name.</p>
+    <p class="lead">Right after the install, this meshes the <b data-fw-name>remote node</b> with the board on your phone, over the same USB cable. Give it the <b>same channel and fleet key</b> as that board. Close the installer first, so the port is free.</p>
 
     <div class="step">
-      <div class="n">4</div>
-      <h3>Close the installer</h3>
-      <p>Close the install dialog so the port is free. Leave the node plugged in.</p>
-    </div>
-
-    <div class="step">
-      <div class="n">5</div>
-      <h3>Put it on the mesh</h3>
       <form class="mesh" id="meshForm" onsubmit="return false">
         <label class="field"><span>Mesh channel</span>
           <select id="meshCh"></select>
@@ -865,7 +813,6 @@
     </div>
 
     <div class="step">
-      <div class="n">6</div>
       <h3>Run it from the app</h3>
       <p>Unplug it and put it where it should watch. The board on your phone, as the fleet's home (<b>Fleet &gt; Control &gt; Home node</b>), lists it under <b>Fleet</b> once it hears it: its detections on the map, filters sent to it, and its firmware updated over the mesh (<b>Fleet &gt; Firmware</b>). USB is only for this first install.</p>
     </div>
@@ -873,26 +820,25 @@
   </div>
 </section>
 
-<section class="panel" id="after-app">
-  <header><span>After install</span><span class="right">the app</span></header>
+<section class="panel" id="after-app" hidden>
+  <header><span>3 &middot; Pair it</span><span class="right" data-dev-name></span></header>
   <div class="body">
-
     <div class="step">
-      <div class="n">4</div>
-      <h3>Pair it in the app</h3>
-      <p>Unplug the OUI SPY and power it again, from the computer or any USB charger. Open the <b>OUI SPY Recon</b> app and pair the OUI SPY over Bluetooth: <b>Settings &gt; Connections &gt; Board over Bluetooth</b>.</p>
+      <p>Unplug the <b data-dev-name>board</b> and power it again. In the app: <b>Settings &gt; Connections &gt; Board over Bluetooth</b>.</p>
       <p class="pin">Bluetooth PIN <span class="kbd">123456</span></p>
-      <p class="hint">The app asks for it the first time. To use a PIN of your own, set it in the app once the board is paired: <b>Settings &gt; Pairing PIN</b>. Phones already paired stay paired.</p>
+      <p class="hint">After this, firmware updates come from the app. No USB needed.</p>
     </div>
-
-    <div class="step">
-      <div class="n">5</div>
-      <h3>Updates come over the air</h3>
-      <p>Later firmware updates come from the app, over the air. USB is only for this first install.</p>
+    <div class="step" id="heltec">
+      <h3>Its LoRa radio</h3>
+      <p>In the Meshtastic app, set the Heltec's <b>Serial</b> module: <b>Enabled</b>, mode <span class="kbd">TEXTMSG</span>, baud <span class="kbd">115200</span>, RX <span class="kbd">19</span>, TX <span class="kbd">20</span>.</p>
+      <p class="hint">Sending over LoRa starts off. Put the Heltec on a <b>private</b> channel first, then type <b>mdetect lora on</b> in the app's <b>Console</b>.</p>
     </div>
-
   </div>
 </section>
+
+<div class="frieze" aria-hidden="true">
+  <i class="marmot"></i><i class="spider"></i><i class="squirrel"></i><i class="raccoon"></i><i class="jar"></i><i class="crow"></i><i class="bear"></i><i class="hawk"></i><i class="mavic"></i>
+</div>
 
 <section class="panel">
   <header><span>Troubleshooting</span><span class="right">common snags</span></header>
@@ -901,19 +847,19 @@
     <div class="step">
       <div class="n">?</div>
       <h3>No port in the list</h3>
-      <p>Try another cable: charge-only cables show no port. Then unplug the OUI SPY, hold <span class="kbd">BOOT</span> while you plug it back in, let go, and click Connect again.</p>
+      <p>Try another cable: charge-only cables show no port. Then unplug the board, hold <span class="kbd">BOOT</span> while you plug it back in, let go, and try again.</p>
     </div>
 
     <div class="step">
       <div class="n">?</div>
       <h3>On Linux</h3>
-      <p>If Connect lists no port or the port won't open, add your user to the <b>dialout</b> group (<b>uucp</b> on Arch), then log out and back in.</p>
+      <p>If the list shows no port or the port won't open, add your user to the <b>dialout</b> group (<b>uucp</b> on Arch), then log out and back in.</p>
     </div>
 
     <div class="step">
       <div class="n">?</div>
       <h3>The install stopped partway</h3>
-      <p>Hold <span class="kbd">BOOT</span> while you plug the OUI SPY back in, then install again with <b>Erase device</b> ticked.</p>
+      <p>Hold <span class="kbd">BOOT</span> while you plug the board back in, then flash it again as a <b>Fresh install</b>.</p>
     </div>
 
     <div class="step">
@@ -925,7 +871,7 @@
     <div class="step">
       <div class="n">?</div>
       <h3>The remote node won't take its setup</h3>
-      <p>Close the install dialog first: the port has to be free. A Sky-Spy or a locked node already on a mesh starts straight in the mesh and takes no setup: hold <span class="kbd">BOOT</span> 1.5 s while you power it on, or install it again with <b>Erase device</b> ticked, then set it up again.</p>
+      <p>Close the install dialog first: the port has to be free. A Sky-Spy or a locked node already on a mesh starts straight in the mesh and takes no setup: hold <span class="kbd">BOOT</span> 1.5 s while you power it on, or flash it again as a <b>Fresh install</b>, then set it up again.</p>
     </div>
 
     <div class="step">
@@ -958,8 +904,11 @@
       <li><b>Joe &ldquo;The Mayor&rdquo; Helle</b>, for help with the Android app. <a href="https://x.com/joehelle">X</a> &middot; <a href="https://github.com/dievus">GitHub</a></li>
       <li><b>Konrad Iturbe</b> (KonradIT), for the C5VRX link mode the Recon's FPV video runs on. <a href="https://konraditurbe.dev">konraditurbe.dev</a> &middot; <a href="https://bsky.app/profile/konraditurbe.dev">Bluesky</a> &middot; <a href="https://github.com/KonradIT">GitHub</a></li>
       <li><b>Hard Hat Brigade</b>, the hard hat hackers of DEF CON. <a href="https://hardhat.rocks">hardhat.rocks</a> &middot; <a href="https://x.com/hardhatbrigade">X</a> &middot; <a href="https://github.com/HardHatBrigade">GitHub</a></li>
+      <li><b>Luke Switzer</b>, for <a href="https://github.com/lukeswitz/oui-spy-unified-blue">OUI-APEX</a>, the signature catalog the app's optional rules and the Recon's Flock names come from. <a href="https://rootdowndigital.com">rootdowndigital.com</a> &middot; <a href="https://github.com/lukeswitz">GitHub</a></li>
+      <li><b>Blenster</b>, maker, #BadgeLife, co-founder of Mr Blinky Bling and member of the LVL1 Hackerspace. <a href="https://github.com/Blenster">GitHub</a></li>
+      <li><b>JosSs</b>, the chiptune composer behind &ldquo;Extra Life&rdquo;. <a href="https://www.pouet.net/user.php?who=1096">pouet.net</a></li>
     </ul>
-    <p class="shouts">Shout-outs to <b>the wrew</b> (<a href="https://masto.hackers.town/@Wrewdison">Mastodon</a> &middot; <a href="https://wrewtopia.com">wrewtopia.com</a>), <b>dz_az</b>, <b>h4d35x0</b> (<a href="https://github.com/h4d35x0">GitHub</a> &middot; <a href="https://h4d35x0.com">h4d35x0.com</a>) and <b>Luke Switzer</b> (<a href="https://github.com/lukeswitz">GitHub</a> &middot; <a href="https://rootdowndigital.com">rootdowndigital.com</a>).</p>
+    <p class="shouts">Shout-outs to <b>the wrew</b> (<a href="https://masto.hackers.town/@Wrewdison">Mastodon</a> &middot; <a href="https://wrewtopia.com">wrewtopia.com</a>), <b>dz_az</b> and <b>h4d35x0</b> (<a href="https://github.com/h4d35x0">GitHub</a> &middot; <a href="https://h4d35x0.com">h4d35x0.com</a>).</p>
   </div>
 </section>
 
@@ -979,7 +928,10 @@
     var files = 'https://github.com/' + repo + '/releases/download/';
     var wanted = [
       { id: 'dl-apk', end: '.apk' },
-      { id: 'dl-mac', end: '-macos.zip' }
+      { id: 'dl-mac', end: '-macos.zip' },
+      { id: 'dl-linux', end: '-linux-x64.tar.gz' },
+      { id: 'dl-arm', end: '-linux-arm64.tar.gz' },
+      { id: 'dl-ios', end: '.ipa' }
     ];
     function size(bytes) {
       return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
@@ -1010,40 +962,208 @@
 </script>
 
 <script>
-  // What this OUI SPY will be: the app's firmware, or a remote node (Detector, Sky-Spy,
-  // Wardriver). The install button takes that build's manifest, and the panel after it says
-  // what comes next for it. #detector, #skyspy and #wardrive (or #remote) open on a node.
+  // The device, what it will run and how it goes on: then one button. ?device=ouispy|meshdetect opens
+  // on that device; #detector, #skyspy and #wardrive (or #remote) on an OUI SPY's node build.
+  // The button reads what the board runs before anything is written: an OUI SPY RECON is never
+  // flashed from here, and another device than the one picked is asked about first. The writing is
+  // ESP Web Tools' own dialog (10.4.0, pinned below), opened straight at its install step.
   (function () {
-    var builds = {
-      app:      { manifest: './app/manifest.json',      install: 'OUI SPY (app version)',          name: 'OUI SPY' },
-      detector: { manifest: './app/node-detector.json', install: 'OUI SPY remote node: Detector',  name: 'Detector' },
-      skyspy:   { manifest: './app/node-skyspy.json',   install: 'OUI SPY remote node: Sky-Spy',   name: 'Sky-Spy' },
-      wardrive: { manifest: './app/node-wardrive.json', install: 'OUI SPY remote node: Wardriver', name: 'Wardriver' }
+    var EWT = 'https://unpkg.com/esp-web-tools@10.4.0/dist/web/install-dialog-im156JnI.js';
+    var devs = {
+      ouispy:     { name: 'OUI SPY', port: 'OUI SPY' },
+      meshdetect: { name: 'Mesh Detect', port: 'Mesh Detect’s XIAO' }
     };
-    var btn = document.querySelector('esp-web-install-button');
-    var opts = Array.prototype.slice.call(document.querySelectorAll('.pick input[name=fw]'));
-    function pick(v) {
-      if (!builds[v]) v = 'app';
-      var b = builds[v], node = v !== 'app';
-      opts.forEach(function (o) {
+    var builds = {
+      app:        { manifest: 'app/manifest.json',      name: 'OUI SPY' },
+      detector:   { manifest: 'app/node-detector.json', name: 'Detector' },
+      skyspy:     { manifest: 'app/node-skyspy.json',   name: 'Sky-Spy' },
+      wardrive:   { manifest: 'app/node-wardrive.json', name: 'Wardriver' },
+      meshdetect: { manifest: 'app/mesh-detect.json',   name: 'Mesh Detect' }
+    };
+    var $ = function (id) { return document.getElementById(id); };
+    var all = function (q) { return Array.prototype.slice.call(document.querySelectorAll(q)); };
+    var dev = '', fw = 'app', how = 'update', busy = false;
+
+    function text(q, t) { all(q).forEach(function (e) { e.textContent = t; }); }
+    function mark(name, v) {
+      all('input[name=' + name + ']').forEach(function (o) {
         o.checked = o.value === v;
         o.parentNode.classList.toggle('on', o.checked);
       });
-      btn.setAttribute('manifest', b.manifest);
-      document.getElementById('after-app').hidden = node;
-      document.getElementById('after-node').hidden = !node;
-      Array.prototype.forEach.call(document.querySelectorAll('[data-fw-install]'), function (e) { e.textContent = b.install; });
-      Array.prototype.forEach.call(document.querySelectorAll('[data-fw-name]'), function (e) { e.textContent = b.name; });
-      document.body.setAttribute('data-fw', v);
     }
-    opts.forEach(function (o) {
-      o.addEventListener('change', function () {
-        pick(o.value);
-        if (window.history && history.replaceState) history.replaceState(null, '', o.value === 'app' ? location.pathname : '#' + o.value);
-      });
+    function build() { return builds[dev === 'meshdetect' ? 'meshdetect' : fw]; }
+    function show() {
+      var node = dev === 'ouispy' && fw !== 'app';
+      mark('dev', dev); mark('fw', fw); mark('how', how);
+      $('flash').hidden = !dev;
+      $('after-app').hidden = !dev || node;
+      $('after-node').hidden = !node;
+      $('jobs').hidden = dev !== 'ouispy';
+      $('mapperNote').hidden = $('heltec').hidden = dev !== 'meshdetect';
+      if (node) $('jobs').open = true;
+      document.body.setAttribute('data-fw', dev === 'ouispy' ? fw : dev);
+      if (!dev) return;
+      $('flashFor').textContent = node ? 'mesh' : 'app';
+      text('[data-dev-name]', devs[dev].name);
+      text('[data-port-name]', devs[dev].port);
+      text('[data-fw-install], [data-fw-name]', build().name);
+    }
+    function url() {
+      if (window.history && history.replaceState)
+        history.replaceState(null, '', location.pathname + '?device=' + dev + (dev === 'ouispy' && fw !== 'app' ? '#' + fw : ''));
+    }
+    function changed() { say(''); show(); url(); }
+    all('input[name=dev]').forEach(function (o) {
+      o.addEventListener('change', function () { dev = o.value; fw = 'app'; changed(); $('flash').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     });
-    var h = location.hash.slice(1);
-    pick(h === 'remote' ? 'detector' : h);
+    all('input[name=fw]').forEach(function (o) { o.addEventListener('change', function () { fw = o.value; changed(); }); });
+    all('input[name=how]').forEach(function (o) { o.addEventListener('change', function () { how = o.value; say(''); show(); }); });
+
+    // each build's date, from the manifest it is flashed with
+    all('[data-build]').forEach(function (e) {
+      fetch(e.getAttribute('data-build')).then(function (r) { return r.json(); })
+        .then(function (m) { e.textContent = m.version; }).catch(function () {});
+    });
+
+    // a line under the button, and what to do about it: [[label, function], ...]
+    function say(cls, t, acts) {
+      var s = $('flashStat');
+      s.className = 'meshstat' + (cls ? ' show ' + cls : '');
+      s.textContent = t || '';
+      if (!acts) return;
+      var d = document.createElement('div');
+      d.className = 'acts';
+      acts.forEach(function (a) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.textContent = a[0];
+        b.addEventListener('click', a[1]);
+        d.appendChild(b);
+      });
+      s.appendChild(d);
+    }
+
+    // What a board says it runs: 'recon', 'meshdetect', 'ouispy', or '' with no answer (a new board,
+    // other firmware). Its status line carries its build stamp, which ends in R on a Recon and M on a
+    // Mesh Detect. Opening the port may restart the board, so it is asked for five seconds.
+    function kindOf(line) {
+      if (!/^RST \{/.test(line)) return '';
+      var m = line.match(/"fw":"([^"]*)"/);
+      if (!m) return '';
+      return /\dR$/.test(m[1]) ? 'recon' : /\dM$/.test(m[1]) ? 'meshdetect' : 'ouispy';
+    }
+    async function whatRuns(port) {
+      await port.open({ baudRate: 115200 });
+      var found = '', done = false, buf = '', dec = new TextDecoder(), enc = new TextEncoder();
+      var reader = port.readable.getReader(), writer = port.writable.getWriter();
+      var pump = (async function () {
+        try {
+          while (!done) {
+            var r = await reader.read();
+            if (r.done) break;
+            var lines = (buf + dec.decode(r.value, { stream: true })).split('\n');
+            buf = lines.pop();
+            for (var i = 0; i < lines.length && !found; i++) found = kindOf(lines[i].trim());
+          }
+        } catch (e) {}
+      })();
+      for (var n = 0; n < 50 && !found; n++) {
+        if (n % 10 === 2) writer.write(enc.encode('status\n')).catch(function () {});
+        await new Promise(function (ok) { setTimeout(ok, 100); });
+      }
+      done = true;
+      try { await reader.cancel(); } catch (e) {}
+      await pump;
+      try { reader.releaseLock(); } catch (e) {}
+      // a board that takes no bytes (another program's, stopped) leaves the write waiting: dropped
+      try { await Promise.race([writer.abort(), new Promise(function (ok) { setTimeout(ok, 500); })]); } catch (e) {}
+      try { writer.releaseLock(); } catch (e) {}
+      await port.close();
+      return found;
+    }
+
+    async function install(port) {
+      busy = true;
+      $('flashGo').disabled = true;
+      var b = build(), erase = how === 'fresh', was = fw, wasDev = dev;
+      try {
+        say('busy', 'Opening the installer...');
+        await import(EWT);
+        await port.open({ baudRate: 115200, bufferSize: 8192 });
+        var d = document.createElement('ewt-install-dialog');
+        d.port = port;
+        d.manifestPath = b.manifest;
+        var finished = false, left = false;
+        d.addEventListener('closed', function () {
+          left = true;
+          port.close().catch(function () {});
+          busy = false;
+          $('flashGo').disabled = false;
+          if (!finished) return say('');
+          say('ok', 'Done. ' + b.name + ' is on it.');
+          if (dev === wasDev && fw === was) $(dev === 'ouispy' && fw !== 'app' ? 'after-node' : 'get-app').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, { once: true });
+        document.body.appendChild(d);
+        say('busy', 'Leave it plugged in until the installer says it is done.');
+        var started = false;
+        var t = setInterval(function () {
+          if (left) return clearInterval(t);
+          if (!started && d._manifest && d._client === null && typeof d._startInstall === 'function') {
+            started = true;
+            d._startInstall(erase);            // its confirm step, with the erase as picked here
+          }
+          if (d._installState && d._installState.state === 'finished') finished = true;
+        }, 100);
+      } catch (e) {
+        busy = false;
+        $('flashGo').disabled = false;
+        say('err', "Couldn't start: " + ((e && e.message) || e) + '. Close anything else using the board (the app, a serial monitor) and try again.');
+      }
+    }
+
+    async function go() {
+      if (busy) return;
+      var port;
+      try {
+        port = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
+      } catch (e) {
+        return;                                // the port list was closed
+      }
+      busy = true;
+      $('flashGo').disabled = true;
+      say('busy', 'Reading what is on it...');
+      var on = '';
+      try {
+        on = await whatRuns(port);
+      } catch (e) {
+        busy = false;
+        $('flashGo').disabled = false;
+        return say('err', "Couldn't open the port. Close anything else using the board (the app, a serial monitor) and try again.");
+      }
+      busy = false;
+      $('flashGo').disabled = false;
+      if (on === 'recon') return say('err', 'This is an OUI SPY RECON. Nothing was written: update it from the app.');
+      if (on && on !== dev) {
+        return say('warn', 'This board says it is running ' + devs[on].name + ' firmware, and you picked ' + devs[dev].name + '.', [
+          ['Flash ' + devs[dev].name + ' anyway', function () { install(port); }],
+          ['Switch to ' + devs[on].name, function () { dev = on; fw = 'app'; changed(); }]
+        ]);
+      }
+      if (!on && how === 'update') {
+        return say('warn', "This board didn't say what it runs, so it may be new or running something else. A fresh install is the safe way.", [
+          ['Fresh install', function () { how = 'fresh'; show(); install(port); }],
+          ['Update anyway', function () { install(port); }]
+        ]);
+      }
+      install(port);
+    }
+    if ('serial' in navigator) $('flashGo').addEventListener('click', go);
+    else { $('flashGo').hidden = true; $('flashUnsupported').hidden = false; }
+
+    var h = location.hash.slice(1), q = new URLSearchParams(location.search).get('device');
+    if (h === 'remote') h = 'detector';
+    if (h !== 'app' && h !== 'meshdetect' && builds[h]) { dev = 'ouispy'; fw = h; }
+    else if (devs[q]) dev = q;
+    show();
   })();
 </script>
 
@@ -1264,7 +1384,7 @@
         var st = await nodeStatus(link);
         if (st && st.mode === 'scan') {
           throw new Error('This node is ' + (st.locked ? 'locked in' : 'already in') + " the mesh, so it won't take a setup. " +
-            'Hold BOOT 1.5 s while you power it on, or install it again with Erase device ticked, then set it up again.');
+            'Hold BOOT 1.5 s while you power it on, or flash it again as a Fresh install, then set it up again.');
         }
         if (st && st.filters > 0) log('', 'note: the node already has ' + st.filters + ' filter(s); setup leaves them as they are');
 
@@ -1359,6 +1479,5 @@
   }
 }
 </script>
-<script type="module" src="https://unpkg.com/esp-web-tools@10.4.0/dist/web/install-button.js" integrity="sha384-9XfyvAabgkISlB/Xb3OpshGKpZx0TOt5Mmu78SeiNU3so/p4o2s9m66vy6Utdnom" crossorigin="anonymous"></script>
 </body>
 </html>
