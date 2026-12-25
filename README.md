@@ -12,13 +12,13 @@ Flash straight from the browser — no Python, no PlatformIO, no drivers to thin
 
 **https://colonelpanichacks.github.io/oui-spy-unified-blue/**
 
-Chrome, Edge, or Opera on desktop (Web Serial API). Plug in the XIAO ESP32-S3 with a USB-C data cable, click **Connect & Flash**, pick the serial port. The page always serves the latest firmware committed to `master`.
+Chrome, Edge, or Opera on desktop (Web Serial API). Pick your device (an **OUI SPY** or a **Mesh Detect**), plug it in with a USB-C data cable, choose **Update** (keeps its settings) or **Fresh install** (erases it), and click **Flash**. The page always serves the latest firmware committed to `master`.
 
-The page has two tabs. **App version** (recommended) installs the firmware for the [OUI SPY Recon app](https://github.com/colonelpanichacks/oui-spy-recon-app), your OUI SPY's screen on Android and macOS. **OUI SPY Unified Blue** installs this firmware: the seven modes and their boot menu, no app. The App version is the page's front ([colonelpanichacks.github.io/oui-spy-unified-blue](https://colonelpanichacks.github.io/oui-spy-unified-blue/)), and Unified Blue has its own page ([colonelpanichacks.github.io/oui-spy-unified-blue/unified-blue](https://colonelpanichacks.github.io/oui-spy-unified-blue/unified-blue/)).
+The page has two tabs. **App version** (recommended) installs the firmware for the [OUI SPY Recon app](https://github.com/colonelpanichacks/oui-spy-recon-app), your board's screen on Android, macOS, Linux and iPhone (untested beta). **OUI SPY Unified Blue** installs this firmware: the seven modes and their boot menu, no app. The App version is the page's front ([colonelpanichacks.github.io/oui-spy-unified-blue](https://colonelpanichacks.github.io/oui-spy-unified-blue/)), and Unified Blue has its own page ([colonelpanichacks.github.io/oui-spy-unified-blue/unified-blue](https://colonelpanichacks.github.io/oui-spy-unified-blue/unified-blue/)).
 
 ### Remote mesh nodes
 
-The App version also makes an OUI SPY a **remote node** of your fleet: a board with no phone of its own that reports over the long-range ESP-NOW mesh to the board on your phone, where the app runs the whole fleet. Pick what it will be before you install:
+The App version also makes an OUI SPY a **remote node** of your fleet: a board with no phone of its own that reports over the long-range ESP-NOW mesh to the board on your phone, where the app runs the whole fleet. Flash one board **For the app**, the one on your phone. The others mesh with it. Open **More boards?** under the Flash button and pick:
 
 | Pick | What it does |
 |------|--------------|
