@@ -1,6 +1,6 @@
 {
   "name": "Mesh Detect Recon",
-  "version": "build Dec 24 2026",
+  "version": "build Dec 29 2026 08:04",
   "new_install_prompt_erase": true,
   "new_install_improv_wait_time": 0,
   "builds": [
